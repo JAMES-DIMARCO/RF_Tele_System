@@ -72,8 +72,21 @@ void LoRa_reg_set(uint8_t writeAndRegAddress, uint8_t regValue){
 	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET); // NSS high
 }
 
+uint8_t LoRa_reg_read(uint8_t regAddress){
+	uint8_t txByte = regAddress;
+	uint8_t rxByte = 0x00;
+
+	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET);
+	HAL_SPI_Transmit(&hspi1, &txByte, 1, HAL_MAX_DELAY);
+	HAL_SPI_Receive( &hspi1, &rxByte, 1, HAL_MAX_DELAY);
+	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
+
+	return rxByte;
+}
+
 void init_LoRa(void){
 	// Initialize Registers in the SX1276 LoRa module
+
 	// Set the mode and operator register
 	uint8_t regOpModeAddr   = 0x81; // 0x01 with write bit
 	uint8_t regOpModeVal    = 0x80; // start SLP mode for the LoRa
@@ -94,12 +107,16 @@ void init_LoRa(void){
 
 	// Set power of LoRa antennae to +20dBm
 	uint8_t powerSelAddr    = 0x89; // 0x09 with write bit
-	uint8_t powerSelVal     = 0xCF;
+	uint8_t powerSelVal     = 0x8F;
 	LoRa_reg_set(powerSelAddr, powerSelVal);
 
-	uint8_t highPowerAddr   = 0xCD; // 0x4D with write bit
-	uint8_t highPowerVal    = 0x87; // allows power to go up to +20dBm
-	LoRa_reg_set(highPowerAddr, highPowerVal);
+//	uint8_t regOcpAddr      = 0x8B; // 0x0B with write bit
+//	uint8_t regOcpVal       = 0x20 | 18; // OcpOn=1, OcpTrim for ~150mA
+//	LoRa_reg_set(regOcpAddr, regOcpVal);
+
+//	uint8_t highPowerAddr   = 0xCD; // 0x4D with write bit
+//	uint8_t highPowerVal    = 0x87; // allows power to go up to +20dBm
+//	LoRa_reg_set(highPowerAddr, highPowerVal);
 
 	uint8_t regFifoBaseAddr = 0x8E; // 0x0E with write bit
 	uint8_t regFifoBaseVal  = 0x00; // sets start address for LoRa write
@@ -152,14 +169,17 @@ void GPS_read(char* buffer){
 }
 
 void LoRaWrite(uint8_t data[]){
+    LoRa_reg_set(0x81, 0x81); // Standby mode on
+
 	uint8_t regFifoPtrAddr  = 0x8D; // 0x0D with write bit
 	uint8_t regFifoPtrVal   = 0x00; // sets ptr address for LoRa write
 	LoRa_reg_set(regFifoPtrAddr, regFifoPtrVal);
 
 	for (int i = 0; i < 20; i++){
-		uint8_t dataAddr = i + 0x80; // 0x80 sets the write bit
-		uint8_t dataVal  = data[i];
-		LoRa_reg_set(dataAddr, dataVal);
+//		uint8_t dataAddr = i + 0x80; // 0x80 sets the write bit
+//		uint8_t dataVal  = data[i];
+//		LoRa_reg_set(dataAddr, dataVal);
+		LoRa_reg_set(0x80, data[i]);
 	}
 	uint8_t payLoadLenAddr  = 0xA2; // 0x0D with write bit
 	uint8_t payLoadLenVal   = 0x14; // sets ptr address for LoRa write
@@ -204,8 +224,16 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
-//  MX_USART1_UART_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
+  // Start by Resetting the LoRa Module
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_RESET); // pull low
+  HAL_Delay(1);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET);   // release
+  HAL_Delay(5);                                         // wait for chip to boot before SPI
+
+
   init_mpu6050();
   init_LoRa();
   /* USER CODE END 2 */
@@ -214,13 +242,9 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
-	  HAL_Delay(125);
-	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
-	  HAL_Delay(125);
 
-	  uint8_t raw[14];
-	  uint8_t reg = 0x3B;
+	  int8_t raw[14];
+	  int8_t reg = 0x3B;
 
 	  HAL_I2C_Master_Transmit(&hi2c1, 0xD0, &reg, 1, HAL_MAX_DELAY);
 	  HAL_I2C_Master_Receive(&hi2c1, 0xD0, raw, 14, HAL_MAX_DELAY);
@@ -247,10 +271,18 @@ int main(void)
 //	  char buf[64];
 //	  sprintf(buf, "AX:%d,AY:%d,AZ:%d,GX:%d,GY:%d,GZ:%d\n", ax, ay, az, gx, gy, gz);
 //	  HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), HAL_MAX_DELAY);
-	  uint8_t LoRa_data[12] = {axH, axL, ayH, ayL, azH, azL, gxH, gxL, gyH, gyL, gzH, gzL};
+	  uint8_t LoRa_data[20] = {axH, axL, ayH, ayL, azH, azL, gxH, gxL, gyH, gyL, gzH, gzL, 0, 0, 0, 0, 0, 0, 0, 0};
+//	  uint8_t LoRa_data[20] = {67, 67, 67, 67, 67, 67, 67, 67, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65};
 
 	  LoRaWrite(LoRa_data);
 
+	  uint8_t irqFlags = 0x00;
+
+	  while(!(irqFlags & 0x08)){
+		  irqFlags = LoRa_reg_read(0x12);
+	  }
+
+	  LoRa_reg_set(0x92, 0x08);
 
 //	  char gps_dat[82];
 //	  GPS_read(gps_dat);
@@ -356,7 +388,7 @@ static void MX_SPI1_Init(void)
   hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
   hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
   hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
-  hspi1.Init.NSS = SPI_NSS_HARD_OUTPUT;
+  hspi1.Init.NSS = SPI_NSS_SOFT;
   hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
   hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
   hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
@@ -426,6 +458,9 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : PC13 */
@@ -434,6 +469,13 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : PA4 */
+  GPIO_InitStruct.Pin = GPIO_PIN_4;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PB8 */
   GPIO_InitStruct.Pin = GPIO_PIN_8;
