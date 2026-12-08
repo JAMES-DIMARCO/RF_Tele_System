@@ -1,0 +1,10 @@
+# STM32CubeIDE build output
+**/Debug/
+**/Release/
+
+# KiCad lock files, local settings and backups
+*.lck
+.history
+*.kicad_prl
+*-backups/
+fp-info-cache
