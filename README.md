@@ -87,12 +87,12 @@ The custom symbols and footprints for these modules are in `PCBsymbols.kicad_sym
 ### Parts
 
 - STM32F103C8 "Blue Pill" board
-- SX1276 LoRa module, 915 MHz **[TODO: exact module]**
+- SX1276 LoRa module, 915 MHz
 - GY-521 MPU-6050 module
 - GY-NEO6MV2 GPS module (optional; not needed for accel/gyro telemetry)
-- LilyGO TTGO LoRa32 board, 915 MHz **[TODO: board version]**
+- LilyGO TTGO LoRa32 board, 915 MHz
 - ST-Link programmer for the STM32
-- Antennas for both radios **[TODO: antenna type]**
+- Antennas for both radios
 - The PCB from `hardware/PCBproject/`, or jumper wires using the pin table above
 
 ### 1. Flight board firmware
