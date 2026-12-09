@@ -2,12 +2,7 @@
 
 A small flight board reads motion data from an accelerometer/gyroscope and sends it over a 915 MHz LoRa radio link. A ground station receives the data, shows it on a small screen, and passes it to a PC program that draws the board's orientation in 3D and plots acceleration over time.
 
-> **[TODO: photo of the flight board and ground station side by side]**
 <img width="2000" height="1500" alt="image" src="https://github.com/user-attachments/assets/9e179e8c-ba23-4336-ba2b-45e6d5603cff" />
-
-
-> **[TODO: screenshot or short video of the 3D orientation view and acceleration plot running]**
-
 ---
 
 ## How it works
