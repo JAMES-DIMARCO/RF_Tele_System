@@ -3,6 +3,8 @@
 A small flight board reads motion data from an accelerometer/gyroscope and sends it over a 915 MHz LoRa radio link. A ground station receives the data, shows it on a small screen, and passes it to a PC program that draws the board's orientation in 3D and plots acceleration over time.
 
 > **[TODO: photo of the flight board and ground station side by side]**
+<img width="2000" height="1500" alt="image" src="https://github.com/user-attachments/assets/9e179e8c-ba23-4336-ba2b-45e6d5603cff" />
+
 
 > **[TODO: screenshot or short video of the 3D orientation view and acceleration plot running]**
 
@@ -81,21 +83,7 @@ A 2-layer KiCad board for the flight side. The microcontroller and sensors are p
 
 The custom symbols and footprints for these modules are in `PCBsymbols.kicad_sym` and `PCBfootprints.pretty/`.
 
-> **[TODO: screenshot of the schematic and a 3D render or photo of the PCB]**
-
-> **[TODO: SX1276 module part number/vendor, and the resistor values and their purpose]**
-
----
-
-## Results
-
-> **[TODO: radio range tested (distance, environment, antenna used)]**
-
-> **[TODO: packets per second received at the ground station, and packet loss if measured]**
-
-> **[TODO: flight board current draw / supply voltage, if measured]**
-
-> **[TODO: any other test results — e.g. orientation accuracy against a known angle]**
+<img width="1278" height="730" alt="image" src="https://github.com/user-attachments/assets/18b1a6fa-2aa6-456f-b03b-e19d321145de" />
 
 ---
 
@@ -141,9 +129,7 @@ The custom symbols and footprints for these modules are in `PCBsymbols.kicad_sym
 
 ### 4. PCB
 
-Open `hardware/PCBproject/PCBproject.kicad_pro` in KiCad 10. Fabrication files are not in the repo yet.
-
-> **[TODO: add Gerber files to `hardware/gerbers/` and note the fab house / board specs used]**
+Open `hardware/PCBproject/PCBproject.kicad_pro` in KiCad 10. Fabrication files are not in the repo
 
 ---
 
